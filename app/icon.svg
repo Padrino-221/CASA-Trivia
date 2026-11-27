@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CASA Bible Trivia">
+  <rect width="64" height="64" rx="14" fill="#303d32"/>
+  <path d="M17 16h13a6 6 0 0 1 6 6v26a5 5 0 0 0-5-4H17z" fill="#eef2ea"/>
+  <path d="M47 16H34a6 6 0 0 0-6 6v26a5 5 0 0 1 5-4h14z" fill="#cfd9c8"/>
+  <path d="M32 24v16M27 29h10" stroke="#303d32" stroke-width="3" stroke-linecap="round"/>
+</svg>

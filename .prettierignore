@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-dev/
+.local-postgres/
+.npm-cache/
+artifacts/
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts
