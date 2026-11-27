@@ -1,5 +1,5 @@
 'use client';
-import { IconArrowsHorizontal } from '@tabler/icons-react';
+import { IconArrowsHorizontal, IconTrophyFilled } from '@tabler/icons-react';
 import type { Standing } from '@/lib/types';
 
 type Props = {
@@ -41,7 +41,21 @@ export default function Leaderboard({ rows, playerCount, username }: Props) {
             {rows.length ? (
               rows.map((row) => (
                 <tr key={row.id}>
-                  <td className="rank-cell">{row.position}</td>
+                  <td className="rank-cell">
+                    <span className="rank-award">
+                      {row.position <= 3 && row.position >= 1 && (
+                        <span
+                          className={`rank-trophy rank-trophy-${row.position}`}
+                          role="img"
+                          aria-label={`${['Gold', 'Silver', 'Bronze'][row.position - 1]} trophy`}
+                          title={`${['Gold', 'Silver', 'Bronze'][row.position - 1]} trophy`}
+                        >
+                          <IconTrophyFilled size={22} aria-hidden="true" />
+                        </span>
+                      )}
+                      <span>{row.position}</span>
+                    </span>
+                  </td>
                   <th scope="row">
                     {row.username}
                     {row.username === username && <span className="table-you">You</span>}

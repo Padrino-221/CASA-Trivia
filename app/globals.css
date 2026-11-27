@@ -1836,3 +1836,29 @@ button svg,
   display: inline-flex;
   margin-top: 6px;
 }
+
+/* Podium trophies preserve the numeric rank and readable table columns. */
+.rank-award {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.rank-trophy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-trophy-1 {
+  color: #b8860b;
+  filter: drop-shadow(0 1px 1px #d7ac3f35);
+}
+.rank-trophy-2 {
+  color: #7f8d9c;
+  filter: drop-shadow(0 1px 1px #8797aa25);
+}
+.rank-trophy-3 {
+  color: #a7673b;
+  filter: drop-shadow(0 1px 1px #b87a4825);
+}
