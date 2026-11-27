@@ -101,3 +101,5 @@ The interface uses a compact desktop sidebar for quiz-master navigation, soft gl
 Navigation and controls use Tabler outline icons. The question editor and the new-quiz confirmation are native modal dialogs, which contain focus natively; Escape and Cancel dismiss them. Correct-answer selection uses a reusable custom dropdown styled to match the pill controls, with Tabler icons, selected-option checkmarks, arrow/Home/End navigation, type-ahead, Enter/Space selection, outside-click dismissal, and Escape handling that leaves the question modal open.
 
 Englebert is the display font and Inter Tight the body font. Both are served locally.
+
+On the participant screen, a closed question remains visible for five seconds after the server reveals its result, then clears to the waiting screen. A newly activated question appears immediately. Quiz-master controls and archived question views are not automatically dismissed.

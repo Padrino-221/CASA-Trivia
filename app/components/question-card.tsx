@@ -1,5 +1,6 @@
 'use client';
 import { IconCheck } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
 import Countdown from './countdown';
 import type { ActiveQuestion } from '@/lib/types';
 
@@ -14,7 +15,29 @@ type Props = {
   onSubmit: () => void;
 };
 
-export default function QuestionCard({ active, historical, open, selected, busy, offset, onSelect, onSubmit }: Props) {
+export default function QuestionCard({
+  active: question,
+  historical,
+  open,
+  selected,
+  busy,
+  offset,
+  onSelect,
+  onSubmit,
+}: Props) {
+  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const resultReady = !!question && !question.open && typeof question.correct_index === 'number';
+  const questionId = question?.id;
+
+  useEffect(() => {
+    // Wait for the server's revealed result, not just the local countdown.
+    // Primitive dependencies keep periodic state refreshes from restarting it.
+    if (historical || !resultReady || !questionId) return;
+    const timer = window.setTimeout(() => setDismissedId(questionId), 5000);
+    return () => window.clearTimeout(timer);
+  }, [historical, resultReady, questionId]);
+
+  const active = !historical && question?.id === dismissedId ? null : question;
   return (
     <section className="card question-card">
       <div className="card-top">
@@ -78,6 +101,7 @@ export default function QuestionCard({ active, historical, open, selected, busy,
                       ? `You lost ${Math.abs(active.answer.points ?? 0)} points.`
                       : `You earned ${active.answer.points ?? 0} points.`
                   }`}
+                {!open && <span className="result-dismiss-note">The question will clear in a few seconds.</span>}
               </p>
             ) : open ? (
               <>

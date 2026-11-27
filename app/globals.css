@@ -1862,3 +1862,11 @@ button svg,
   color: #a7673b;
   filter: drop-shadow(0 1px 1px #b87a4825);
 }
+
+.result-dismiss-note {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
