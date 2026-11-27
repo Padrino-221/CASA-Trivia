@@ -39,7 +39,7 @@ Questions are Bible-based and entered by the quiz master. Add an optional Script
 
 - Usernames are case-insensitive, 3–24 letters, numbers, or underscores. Passwords contain 10–128 characters.
 - Public registration always creates players. Only the setup command creates masters.
-- One active question, one immutable submission per player, fixed marks for correctness, the quiz master's configured deduction for wrong answers, and zero for missed answers. Scores may be negative. Activated questions cannot be changed or replayed.
+- One active question, one immutable submission per player, descending marks for correct answers, the quiz master's configured deduction for wrong answers, and zero for missed answers. Scores may be negative. Activated questions cannot be changed or replayed.
 - The PostgreSQL clock controls deadlines and response times. Reloading or joining late does not restart the timer. After the deadline the question is closed immediately for reads and submissions, even if the stored closure timestamp is materialized by the next mutation.
 - Rank by total points, cumulative milliseconds on correct answers, then registration ID. All registered players appear in standings, including those with zero points.
 - Previous quizzes and results remain in history. There is no CSV import, password recovery, or email verification.
@@ -51,7 +51,7 @@ Open pages receive state over server-sent events (`/api/events`). The server eva
 
 ## Scoring details
 
-Each new question defaults to a 1-point wrong-answer deduction. The quiz master can set any whole number from 0 to 10,000; 0 disables deductions for that question. Correct answers earn the configured marks. Players see both values before submitting. Scoring becomes visible when the question closes. Existing questions keep their original deduction of 0, and existing answers are not rescored; edit unplayed drafts to set a deduction.
+Each new question defaults to a 1-point wrong-answer deduction. The quiz master can set any whole number from 0 to 10,000; 0 disables deductions for that question. The first correct submission earns the configured marks; each following correct submission earns one less, stopping at zero. Wrong answers do not consume a correct-answer position. Simultaneous submissions are ordered by the database transaction lock. Existing saved scores are not recalculated. Players see both values before submitting. Scoring becomes visible when the question closes. Existing questions keep their original deduction of 0, and existing answers are not rescored; edit unplayed drafts to set a deduction.
 
 The leaderboard also shows attempted, correct, and incorrect counts for each player in the selected quiz. Unanswered questions are excluded; correctness is determined from the selected option, so a wrong answer with a zero deduction still counts as incorrect.
 

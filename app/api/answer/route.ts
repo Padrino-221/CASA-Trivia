@@ -14,7 +14,10 @@ export const POST = route(async (req, user) => {
     const result = await client.query(
       `INSERT INTO answers(activation_id, user_id, option_index, submitted_at, response_ms, points)
        SELECT a.id, $1, $2, t.now, GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (t.now - a.started_at)) * 1000))::bigint,
-              CASE WHEN q.correct_index = $2 THEN q.marks ELSE -q.wrong_penalty END
+              CASE WHEN q.correct_index = $2 THEN
+                GREATEST(0, q.marks - (SELECT COUNT(*)::int FROM answers previous
+                           WHERE previous.activation_id = a.id AND previous.option_index = q.correct_index))
+                ELSE -q.wrong_penalty END
        FROM activations a
        JOIN questions q ON q.id = a.question_id
        CROSS JOIN LATERAL (SELECT clock_timestamp() AS now) t

@@ -306,3 +306,61 @@ test('repeated login failures are rate limited and clear on success', async () =
   const { rows } = await db.query('SELECT attempts FROM auth_attempts WHERE key = $1', [`login:${player}`]);
   assert.equal(rows.length, 0);
 });
+
+test('correct answers earn descending marks, stop at zero, and serialize concurrent submissions', async () => {
+  const login = await request('auth/login', { username: master, password: PASSWORD });
+  const admin = login.cookie;
+  assert.equal((await request('quizzes/new', { title: `Speed scoring ${SUFFIX}` }, admin)).status, 200);
+  const players: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    const result = await request('auth/register', { username: `speed${i}_${SUFFIX}`, password: PASSWORD });
+    assert.equal(result.status, 200);
+    players.push(result.cookie);
+  }
+  assert.equal(
+    (
+      await request(
+        'questions/save',
+        {
+          prompt: 'Speed scoring check',
+          options: ['Correct', 'Wrong', 'Other', 'Neither'],
+          correct_index: 0,
+          marks: 3,
+          wrong_penalty: 7,
+          duration: 60,
+        },
+        admin,
+      )
+    ).status,
+    200,
+  );
+  const draft = (await state(admin)).questions[0];
+  assert.equal((await request('questions/activate', { id: draft.id }, admin)).status, 200);
+  const activation = (await state(admin)).active.id;
+  const answer = (cookie: string, option_index = 0) =>
+    request('answer', { activation_id: activation, option_index }, cookie);
+  assert.equal((await answer(players[0], 1)).status, 200);
+  assert.equal((await answer(players[1])).status, 200);
+  assert.equal((await answer(players[1])).status, 409);
+  assert.equal((await answer(players[2])).status, 200);
+  const simultaneous = await Promise.all(players.slice(3).map((cookie) => answer(cookie)));
+  assert.ok(simultaneous.every((result) => result.status === 200));
+  assert.equal('points' in (await state(players[1])).active.answer, false);
+  assert.equal((await request('questions/close', {}, admin)).status, 200);
+  const results = await Promise.all(players.map((cookie) => state(cookie)));
+  assert.equal(results[0].active.answer.points, -7);
+  assert.equal(results[1].active.answer.points, 3);
+  assert.equal(results[2].active.answer.points, 2);
+  assert.deepEqual(
+    results
+      .slice(3)
+      .map((result) => result.active.answer.points)
+      .sort(),
+    [0, 0, 1],
+  );
+  for (const result of results.slice(1)) {
+    assert.equal(result.standing.correct, 1);
+    assert.equal(result.standing.incorrect, 0);
+    assert.equal(result.standing.attempted, 1);
+  }
+});

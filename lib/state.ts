@@ -54,7 +54,7 @@ export async function buildSnapshot(requestedQuizId: string | null): Promise<Sna
                 COUNT(a.id) FILTER (WHERE a.option_index = scored_question.correct_index)::int AS correct,
                 COUNT(a.id) FILTER (WHERE a.option_index <> scored_question.correct_index)::int AS incorrect,
                 COALESCE(SUM(a.points), 0)::int AS points,
-                COALESCE(SUM(CASE WHEN a.points > 0 THEN a.response_ms ELSE 0 END), 0)::float8 AS response_ms
+                COALESCE(SUM(CASE WHEN a.option_index = scored_question.correct_index THEN a.response_ms ELSE 0 END), 0)::float8 AS response_ms
          FROM users u
          LEFT JOIN answers a ON a.user_id = u.id
            AND a.activation_id IN (SELECT id FROM activations WHERE quiz_id = $1 AND (closed_at IS NOT NULL OR deadline <= $2::timestamptz))

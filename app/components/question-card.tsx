@@ -32,8 +32,12 @@ export default function QuestionCard({ active, historical, open, selected, busy,
       {active ? (
         <>
           <span className="points-tag">
-            +{active.marks} CORRECT · −{active.wrong_penalty} WRONG
+            UP TO {active.marks} CORRECT · −{active.wrong_penalty} WRONG
           </span>
+          <p className="scoring-rule">
+            First correct answer earns {active.marks} points. Each following correct answer earns 1 point less, down to
+            zero.
+          </p>
           <h2>{active.prompt}</h2>
           <div className="answers">
             {active.options.map((option, index) => {

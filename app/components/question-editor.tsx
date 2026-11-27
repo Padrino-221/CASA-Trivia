@@ -137,7 +137,7 @@ export default function QuestionEditor({ initial, busy, error, onSave, onClose }
               onChange={(value) => update({ correct_index: Number(value) })}
             />
             <label>
-              Points
+              First correct answer marks
               <input
                 type="number"
                 required
